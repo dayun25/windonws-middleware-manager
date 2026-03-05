@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服务控制面板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #333;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .service-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+        }
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .service-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .service-type {
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            background: #e9ecef;
+            color: #666;
+        }
+        .service-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .service-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .service-info p {
+            margin-bottom: 5px;
+            word-break: break-all;
+        }
+        .service-info label {
+            font-weight: bold;
+            color: #333;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+        .status-enabled {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-disabled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-running {
+            background: #28a745;
+            color: white;
+        }
+        .status-stopped {
+            background: #dc3545;
+            color: white;
+        }
+        .status-unknown {
+            background: #6c757d;
+            color: white;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 26px;
+        }
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            color: #333;
+        }
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            min-height: 80px;
+            resize: vertical;
+            font-family: monospace;
+        }
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            min-width: 300px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .checkbox-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>服务控制面板</h1>
+            <div class="header-actions">
+                <button class="btn btn-success" onclick="startAll()">全部启动</button>
+                <button class="btn btn-danger" onclick="stopAll()">全部停止</button>
+                <button class="btn btn-warning" onclick="loadServices()">刷新状态</button>
+                <button class="btn btn-primary" onclick="openAddModal()">+ 新增服务</button>
+            </div>
+        </div>
+
+        <div id="alert" class="alert"></div>
+
+        <div class="services-grid" id="servicesGrid">
+            <!-- 服务卡片将通过JS动态生成 -->
+        </div>
+    </div>
+
+    <!-- 编辑服务弹窗 -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>编辑服务</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>服务名称</label>
+                    <input type="text" id="editName" required>
+                </div>
+                <div class="form-group">
+                    <label>服务类型</label>
+                    <select id="editType">
+                        <option value="windows_service">Windows服务</option>
+                        <option value="process">进程</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>端口</label>
+                    <input type="number" id="editPort">
+                </div>
+                <div class="form-group">
+                    <label>启动命令</label>
+                    <textarea id="editStartCommand" required></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-wrapper">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="editEnabled">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span>启用此服务</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" onclick="deleteService()">删除</button>
+                    <button type="button" class="btn btn-warning" onclick="closeEditModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 新增服务弹窗 -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>新增服务</h2>
+                <span class="close" onclick="closeAddModal()">&times;</span>
+            </div>
+            <form id="addForm">
+                <div class="form-group">
+                    <label>服务ID (英文唯一标识)</label>
+                    <input type="text" id="addId" required>
+                </div>
+                <div class="form-group">
+                    <label>服务名称</label>
+                    <input type="text" id="addName" required>
+                </div>
+                <div class="form-group">
+                    <label>服务类型</label>
+                    <select id="addType">
+                        <option value="windows_service">Windows服务</option>
+                        <option value="process">进程</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>端口</label>
+                    <input type="number" id="addPort">
+                </div>
+                <div class="form-group">
+                    <label>启动命令</label>
+                    <textarea id="addStartCommand" required></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-wrapper">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="addEnabled" checked>
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span>启用此服务</span>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-warning" onclick="closeAddModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">添加</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let services = [];
+
+        // 加载服务列表
+        async function loadServices() {
+            try {
+                const response = await fetch('/api/services');
+                services = await response.json();
+                renderServices();
+            } catch (error) {
+                showAlert('加载服务失败: ' + error.message, 'error');
+            }
+        }
+
+        // 渲染服务列表
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = services.map(service => {
+                const statusClass = service.status === 'running' ? 'status-running' :
+                                   service.status === 'stopped' ? 'status-stopped' : 'status-unknown';
+                const statusText = service.status === 'running' ? '运行中' :
+                                  service.status === 'stopped' ? '已停止' : '未知';
+                return `
+                <div class="service-card">
+                    <div class="service-header">
+                        <span class="service-name">${service.name}</span>
+                        <span class="service-type">${service.type === 'windows_service' ? 'Windows服务' : '进程'}</span>
+                    </div>
+                    <div class="service-actions">
+                        <button class="btn btn-success btn-sm" onclick="startService('${service.id}')">启动</button>
+                        <button class="btn btn-danger btn-sm" onclick="stopService('${service.id}')">停止</button>
+                        <button class="btn btn-warning btn-sm" onclick="openEditModal('${service.id}')">编辑</button>
+                    </div>
+                    <div class="service-info">
+                        <p><label>端口:</label> ${service.port || '-'}</p>
+                        <p><label>启动命令:</label> ${service.start_command}</p>
+                        <p>
+                            <label>运行状态:</label>
+                            <span class="status-badge ${statusClass}">
+                                ${statusText}
+                            </span>
+                        </p>
+                        <p>
+                            <label>配置状态:</label>
+                            <span class="status-badge ${service.enabled ? 'status-enabled' : 'status-disabled'}">
+                                ${service.enabled ? '已启用' : '已禁用'}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // 启动单个服务
+        async function startService(id) {
+            try {
+                const response = await fetch(`/api/service/${id}/start`, { method: 'POST' });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+            } catch (error) {
+                showAlert('启动失败: ' + error.message, 'error');
+            }
+        }
+
+        // 停止单个服务
+        async function stopService(id) {
+            try {
+                const response = await fetch(`/api/service/${id}/stop`, { method: 'POST' });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+            } catch (error) {
+                showAlert('停止失败: ' + error.message, 'error');
+            }
+        }
+
+        // 批量启动
+        async function startAll() {
+            try {
+                const response = await fetch('/api/services/start_all', { method: 'POST' });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+            } catch (error) {
+                showAlert('启动失败: ' + error.message, 'error');
+            }
+        }
+
+        // 批量停止
+        async function stopAll() {
+            try {
+                const response = await fetch('/api/services/stop_all', { method: 'POST' });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+            } catch (error) {
+                showAlert('停止失败: ' + error.message, 'error');
+            }
+        }
+
+        // 打开编辑弹窗
+        function openEditModal(id) {
+            const service = services.find(s => s.id === id);
+            if (!service) return;
+
+            document.getElementById('editId').value = service.id;
+            document.getElementById('editName').value = service.name;
+            document.getElementById('editType').value = service.type;
+            document.getElementById('editPort').value = service.port || '';
+            document.getElementById('editStartCommand').value = service.start_command;
+            document.getElementById('editEnabled').checked = service.enabled;
+
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        // 关闭编辑弹窗
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // 保存编辑
+        document.getElementById('editForm').onsubmit = async function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('editId').value;
+            const portValue = document.getElementById('editPort').value;
+            const data = {
+                name: document.getElementById('editName').value,
+                type: document.getElementById('editType').value,
+                port: portValue ? parseInt(portValue) : null,
+                start_command: document.getElementById('editStartCommand').value,
+                enabled: document.getElementById('editEnabled').checked
+            };
+
+            try {
+                const response = await fetch(`/api/service/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+                if (result.success) {
+                    closeEditModal();
+                    loadServices();
+                }
+            } catch (error) {
+                showAlert('保存失败: ' + error.message, 'error');
+            }
+        };
+
+        // 删除服务
+        async function deleteService() {
+            const id = document.getElementById('editId').value;
+            if (!confirm('确定要删除这个服务吗?')) return;
+
+            try {
+                const response = await fetch(`/api/service/${id}`, { method: 'DELETE' });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+                if (result.success) {
+                    closeEditModal();
+                    loadServices();
+                }
+            } catch (error) {
+                showAlert('删除失败: ' + error.message, 'error');
+            }
+        }
+
+        // 打开新增弹窗
+        function openAddModal() {
+            document.getElementById('addForm').reset();
+            document.getElementById('addModal').style.display = 'block';
+        }
+
+        // 关闭新增弹窗
+        function closeAddModal() {
+            document.getElementById('addModal').style.display = 'none';
+        }
+
+        // 新增服务
+        document.getElementById('addForm').onsubmit = async function(e) {
+            e.preventDefault();
+
+            const portValue = document.getElementById('addPort').value;
+            const data = {
+                id: document.getElementById('addId').value,
+                name: document.getElementById('addName').value,
+                type: document.getElementById('addType').value,
+                port: portValue ? parseInt(portValue) : null,
+                start_command: document.getElementById('addStartCommand').value,
+                enabled: document.getElementById('addEnabled').checked
+            };
+
+            try {
+                const response = await fetch('/api/service', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                showAlert(result.message, result.success ? 'success' : 'error');
+                if (result.success) {
+                    closeAddModal();
+                    loadServices();
+                }
+            } catch (error) {
+                showAlert('添加失败: ' + error.message, 'error');
+            }
+        };
+
+        // 显示提示信息
+        function showAlert(message, type) {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = 'alert alert-' + type;
+            alert.style.display = 'block';
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 3000);
+        }
+
+        // 点击弹窗外部关闭
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+
+        // 初始化
+        loadServices();
+
+        // 每5秒自动刷新状态
+        setInterval(loadServices, 5000);
+    </script>
+</body>
+</html>
